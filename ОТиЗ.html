@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>АСУ ОТиЗП | Отдел труда и заработной платы НПЗ</title>
+    <!-- Google Fonts и Font Awesome для иконок -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        /* оболочка приложения */
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px 24px 32px;
+        }
+
+        /* хедер */
+        .header {
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 16px;
+        }
+        .title-section h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c72, #2b4c8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .title-section p {
+            color: #475569;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+        .badge-npz {
+            background: #eef2ff;
+            padding: 6px 14px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e40af;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* навигация (6 АРМ) */
+        .arm-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 32px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 48px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .nav-btn i {
+            font-size: 1rem;
+            color: #5b6e8c;
+        }
+        .nav-btn:hover {
+            background: #e6edf4;
+            color: #0f3b5e;
+        }
+        .nav-btn.active {
+            background: #1e4c7c;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .nav-btn.active i {
+            color: white;
+        }
+
+        /* карточки контента */
+        .arm-content {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .arm-content.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e9edf2;
+            margin-bottom: 28px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            border-left: 5px solid #2c6e9e;
+            padding-left: 20px;
+        }
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .card-header i {
+            font-size: 1.8rem;
+            color: #2c6e9e;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .info-panel {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 18px 20px;
+            border: 1px solid #e2edf7;
+        }
+        .info-panel h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+        }
+        .badge-status {
+            background: #dbeafe;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        button.sim-button {
+            background: #2c6e9e;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 36px;
+            color: white;
+            font-weight: 500;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        button.sim-button:hover {
+            background: #1e4e72;
+            transform: scale(0.98);
+        }
+        input, select {
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-family: inherit;
+            width: 100%;
+            max-width: 220px;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .result-text {
+            font-weight: 700;
+            background: #e9f0f9;
+            padding: 10px 15px;
+            border-radius: 28px;
+            margin-top: 15px;
+        }
+        hr {
+            margin: 15px 0;
+            border-color: #e2edf2;
+        }
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #5f6c84;
+        }
+        @media (max-width: 720px) {
+            .app-container { padding: 16px; }
+            .dashboard-card { padding: 18px; }
+            .nav-btn { padding: 6px 16px; font-size: 0.8rem;}
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="title-section">
+            <h1><i class="fas fa-chalkboard-user"></i> Отдел труда и заработной платы</h1>
+            <p>Автоматизированная система управления — 6 АРМ | НПЗ «Нефтехимперспектива»</p>
+        </div>
+        <div class="badge-npz"><i class="fas fa-oil-can"></i> Версия 2.0 • Интегрированная среда</div>
+    </div>
+
+    <div class="arm-nav">
+        <button class="nav-btn" data-arm="arm1"><i class="fas fa-user-tie"></i> 38.1 Руководитель</button>
+        <button class="nav-btn" data-arm="arm2"><i class="fas fa-clipboard-list"></i> 38.2 Орг. труда</button>
+        <button class="nav-btn" data-arm="arm3"><i class="fas fa-chart-line"></i> 38.3 Планирование цехов</button>
+        <button class="nav-btn" data-arm="arm4"><i class="fas fa-hourglass-half"></i> 38.4 Учёт выработки</button>
+        <button class="nav-btn" data-arm="arm5"><i class="fas fa-chart-pie"></i> 38.5 Анализ и бюджеты</button>
+        <button class="nav-btn" data-arm="arm6"><i class="fas fa-file-signature"></i> 38.6 Приказы / начисления</button>
+    </div>
+
+    <!-- ===================== АРМ 38.1 ===================== -->
+    <div id="arm1" class="arm-content active">
+        <div class="dashboard-card">
+            <div class="card-header"><i class="fas fa-chart-simple"></i><h2>Руководитель отдела — сводка «Затраты ∙ Время ∙ Персонал»</h2></div>
+            <div class="grid-2col">
+                <div class="info-panel"><h3><i class="fas fa-coins"></i> Затраты на оплату труда</h3>
+                    <p><strong>Фонд ЗП (мес):</strong> 4 280 000 ₽</p>
+                    <p><strong>Премиальный фонд:</strong> 612 000 ₽</p>
+                    <p><strong>Затраты на 1 работника:</strong> 34 500 ₽/мес</p>
+                    <div class="badge-status">📈 +4,2% к плану ФОТ</div>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-clock"></i> Временные показатели</h3>
+                    <p>✅ Эффективность рабочего времени: <strong>87,4%</strong></p>
+                    <p>📅 Потери времени (простои): 6,2%</p>
+                    <p>🏭 Среднесменная выработка: 113% от нормы</p>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-users"></i> Персонал</h3>
+                    <p>👥 Общая численность: <strong>124 чел.</strong></p>
+                    <p>👩‍🔧 Рабочие основные цеха: 87 чел.</p>
+                    <p>📊 Текучесть кадров: 3,8% (квартал)</p>
+                    <button class="sim-button" id="refreshLeadBtn"><i class="fas fa-sync-alt"></i> Обновить сводку</button>
+                </div>
+            </div>
+            <div class="info-panel"><h3><i class="fas fa-chart-line"></i> Динамика затрат / выработка</h3>
+                <table>
+                    <thead><tr><th>Месяц</th><th>ФОТ (тыс.₽)</th><th>Ср. выработка</th><th>% выполнения</th></tr></thead>
+                    <tbody><tr><td>Март</td><td>4 120</td><td>98%</td><td>101%</td></tr>
+                    <tr><td>Апрель</td><td>4 280</td><td>103%</td><td>107%</td></tr>
+                    <tr><td>Май (план)</td><td>4 430</td><td>106%</td><td>—</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== АРМ 38.2 Группа организации труда ===================== -->
+    <div id="arm2" class="arm-content">
+        <div class="dashboard-card">
+            <div class="card-header"><i class="fas fa-book-open"></i><h2>Группа организации труда: документы, графики, стандарты</h2></div>
+            <div class="grid-2col">
+                <div class="info-panel"><h3><i class="fas fa-file-alt"></i> Должностные инструкции</h3>
+                    <ul style="margin-left: 1.2rem;">
+                        <li><strong>Оператор ТПУ</strong> (основная работа) — v.4.2</li>
+                        <li><strong>Экономист по труду</strong> — регламент анализа</li>
+                        <li><strong>Начальник цеха</strong> — права и зоны ответственности</li>
+                    </ul>
+                    <button class="sim-button" onclick="alert('Открыт реестр должностных инструкций (полная версия в ЭДО)')"><i class="fas fa-download"></i> Полный перечень</button>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-calendar-week"></i> Графики труда и отдыха (Минтруд)</h3>
+                    <p>✅ Сменный график 2*2, ночные смены: ограничения 7 часов.<br>✅ Еженедельный непрерывный отдых не менее 42ч.</p>
+                    <p><strong>Режим работы:</strong> 5-дневная / циклический график для операторов по нормам № 107-Н.</p>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-building"></i> Правила внутреннего распорядка</h3>
+                    <p>✔ Начало работы 8:00, перерыв 12:00–13:00.<br>✔ Дисциплина, охрана труда, требования к электронному табелю.</p>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-gauge-high"></i> Стандарты производительности</h3>
+                    <p>📌 Норма выработки на оператора: 235 ед./смену<br>📌 Эталонная часовая тарифная ставка 1 разряда: 152 руб.<br>📌 Коэффициент выполнения норм — целевой 110%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== АРМ 38.3 Планирование работ в цехах ===================== -->
+    <div id="arm3" class="arm-content">
+        <div class="dashboard-card">
+            <div class="card-header"><i class="fas fa-chalkboard"></i><h2>Группа планирования работ в цехах</h2></div>
+            <div class="grid-2col">
+                <div class="info-panel"><h3><i class="fas fa-industry"></i> Планирование по цехам</h3>
+                    <label>Выберите цех:</label>
+                    <select id="selectWorkshop">
+                        <option value="Цех №1 (Крекинг)">Цех №1 (Крекинг)</option>
+                        <option value="Цех №2 (Перегонка)">Цех №2 (Перегонка)</option>
+                        <option value="Цех №3 (Отгрузка)">Цех №3 (Отгрузка)</option>
+                    </select>
+                    <p style="margin-top: 12px;">📋 План на май: <span id="workshopPlan">1 280 т</span> продукции</p>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-tag"></i> Тарифная ставка / Сдельная оплата</h3>
+                    <p>Средний разряд работ: 4,2</p>
+                    <p>Часовая тарифная ставка сдельщика: <strong>187 ₽</strong></p>
+                    <div class="flex-row"><label>Сдельная расценка за ед.:</label> <input type="number" id="pieceRate" value="42.5" step="0.5"> ₽</div>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-gift"></i> Материальное поощрение (расчёт)</h3>
+                    <div class="flex-row"><label>Плановая выработка (ед):</label> <input type="number" id="planOutput" value="1230"></div>
+                    <div class="flex-row"><label>Фактический прогноз:</label> <input type="number" id="factForecast" value="1345"></div>
+                    <button class="sim-button" id="calcBonusBtn">Рассчитать перспективу поощрения</button>
+                    <div id="bonusResult" class="result-text">▶ Прогноз премии: 23 450 ₽ (коэф. перевыполнения 1.09)</div>
+                </div>
+            </div>
+            <div class="info-panel"><h3><i class="fas fa-chart-line"></i> Нормативы сдельной оплаты по цехам</h3>
+                <table><thead><tr><th>Цех</th><th>План (май)</th><th>Ср. тариф</th><th>Бонус за перевып.</th></tr></thead>
+                <tbody><tr><td>Крекинг</td><td>1280 т</td><td>194 ₽/ч</td><td>12%</td></tr>
+                <tr><td>Перегонка</td><td>1420 т</td><td>180 ₽/ч</td><td>10%</td></tr>
+                <tr><td>Отгрузка</td><td>990 т</td><td>172 ₽/ч</td><td>8%</td></tr></tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== АРМ 38.4 Учёт текущей выработки ===================== -->
+    <div id="arm4" class="arm-content">
+        <div class="dashboard-card">
+            <div class="card-header"><i class="fas fa-tasks"></i><h2>Учёт текущей выработки и рабочего времени</h2></div>
+            <div class="grid-2col">
+                <div class="info-panel"><h3><i class="fas fa-stopwatch"></i> Табель учёта рабочего времени (смена)</h3>
+                    <table id="timeTable"><thead><tr><th>Сотрудник</th><th>Отработано (ч)</th><th>Ночные</th></tr></thead>
+                    <tbody><tr><td>Смирнов А.В.</td><td>168</td><td>32</td></tr><tr><td>Кузнецов Д.П.</td><td>170</td><td>28</td></tr><tr><td>Морозова Е.В.</td><td>164</td><td>14</td></tr></tbody></table>
+                    <button class="sim-button" id="refreshTimeBtn"><i class="fas fa-refresh"></i> Обновить данные по докладам</button>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-chart-simple"></i> Фактическая выработка по цеховым планам</h3>
+                    <table id="factSheetTable"><thead><tr><th>Цех</th><th>План (тн)</th><th>Факт (тн)</th><th>% выполнения</th></tr></thead>
+                    <tbody><tr><td>Цех №1</td><td>1280</td><td>1392</td><td>108,7%</td></tr>
+                    <tr><td>Цех №2</td><td>1420</td><td>1388</td><td>97,7%</td></tr>
+                    <tr><td>Цех №3</td><td>990</td><td>1005</td><td>101,5%</td></tr></tbody></table>
+                </div>
+            </div>
+            <div class="info-panel"><h3><i class="fas fa-calculator"></i> Подготовка сведений для расчёта ЗП</h3>
+                <button class="sim-button" id="genPayrollDataBtn">Сформировать сводку для бухгалтерии</button>
+                <div id="payrollMessage" class="result-text">⚙ Справка: тариф + сдельная часть + доплаты за ночные (готово к отправке)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== АРМ 38.5 Анализ и перспективное планирование ===================== -->
+    <div id="arm5" class="arm-content">
+        <div class="dashboard-card">
+            <div class="card-header"><i class="fas fa-chart-line"></i><h2>Анализ и перспективное планирование (бюджет НПЗ)</h2></div>
+            <div class="grid-2col">
+                <div class="info-panel"><h3><i class="fas fa-chart-pie"></i> Эффективность системы оплаты</h3>
+                    <p>📉 Уровень мотивации (опрос): 73% положительных отзывов.<br>📊 Индекс KPI: 0,89 (база 0,75).<br>💰 Рентабельность затрат на оплату труда: 2,31 руб./руб.</p>
+                    <div class="badge-status">⭐ Рекомендация: внедрить прогрессивную шкалу премирования</div>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-lightbulb"></i> Предложения по совершенствованию</h3>
+                    <ul><li>✓ Пересмотреть тарифные коэффициенты по 6-7 разрядам.</li>
+                    <li>✓ Добавить KPI за энергоэффективность.</li>
+                    <li>✓ Ввести квартальные бонусы за стаж >5 лет.</li></ul>
+                </div>
+                <div class="info-panel"><h3><i class="fas fa-chart-column"></i> Планирование затрат на ЗП в бюджете НПЗ (млн ₽)</h3>
+                    <table><thead><tr><th>Квартал</th><th>План ФОТ</th><th>Прогноз</th><th>Отклонение</th></tr></thead>
+                    <tbody><tr><td>Q2 2025</td><td>12,8</td><td>13,1</td><td>+0,3</td></tr>
+                    <tr><td>Q3 2025</td><td>13,2</td><td>13,5</td><td>+0,3</td></tr>
+                    <tr><td>Q4 2025</td><td>13,9</td><td>14,2</td><td>+0,3</td></tr></tbody></table>
+                </div>
+            </div>
+            <div class="info-panel"><h3><i class="fas fa-chart-line"></i> Интерактивный расчёт экономии/перерасхода</h3>
+                <div class="flex-row"><label>План ФОТ на месяц (тыс. ₽):</label> <input type="number" id="planSalary" value="4280"></div>
+                <button class="sim-button" id="calcAnalysisBtn">Сравнить с фактом (симуляция)</button>
+                <div id="analysisResult" class="result-text">Анализ: текущий ФОТ 4 280 тыс. руб. +/- 0 %.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== АРМ 38.6 Оформление и учёт приказов ===================== -->
+    <div id="arm6" class="arm-content">
+        <div class="dashboard-card">
+            <div class="card-header"><i class="fas fa-file-invoice"></i><h2>Приказы по начислениям, выплатам и материальному поощрению</h2></div>
+            <div class="info-panel"><h3><i class="fas fa-list"></i> Архив приказов</h3>
+                <table id="ordersTable" style="width:100%">
+                    <thead><tr><th>№ приказа</th><th>Дата</th><th>Тип</th><th>Сумма (₽)</th><th>Сотрудник / отдел</th></tr></thead>
+                    <tbody>
+                        <tr><td>П-124</td><td>10.04.2025</td><td>Начисление ЗП март</td><td>1 240 000</td><td>Цех №1</td></tr>
+                        <tr><td>П-125</td><td>18.04.2025</td><td>Материальное поощрение</td><td>75 000</td><td>Смирнов А.В.</td></tr>
+                        <tr><td>П-130</td><td>02.05.2025</td><td>Выплата премии</td><td>210 000</td><td>Группа автоматизации</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-panel"><h3><i class="fas fa-plus-circle"></i> Добавить новый приказ</h3>
+                <div class="grid-2col" style="grid-template-columns:1fr 1fr;">
+                    <div><label>Тип начисления:</label> <select id="orderType"><option>Начисление ЗП</option><option>Материальное поощрение</option><option>Выплата премии</option></select></div>
+                    <div><label>Сумма (₽):</label> <input type="number" id="orderSum" placeholder="например 50000"></div>
+                    <div><label>Сотрудник / подразделение:</label> <input type="text" id="orderRecipient" placeholder="ФИО или цех"></div>
+                    <div><label>Дата (дд.мм.гггг):</label> <input type="text" id="orderDate" placeholder="15.05.2025"></div>
+                </div>
+                <button class="sim-button" id="addOrderBtn" style="margin-top:18px"><i class="fas fa-save"></i> Оформить и добавить приказ</button>
+            </div>
+        </div>
+    </div>
+    <footer>Автоматизированная система отдела труда и заработной платы — демо-оболочка, все данные модельные отражают деятельность НПЗ.</footer>
+</div>
+
+<script>
+    // Переключение АРМ --------------------------------
+    const buttons = document.querySelectorAll('.nav-btn');
+    const contents = document.querySelectorAll('.arm-content');
+
+    function switchArm(armId) {
+        contents.forEach(c => c.classList.remove('active'));
+        document.getElementById(armId).classList.add('active');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        const activeBtn = Array.from(buttons).find(btn => btn.dataset.arm === armId);
+        if(activeBtn) activeBtn.classList.add('active');
+    }
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const armId = btn.dataset.arm;
+            if(armId) switchArm(armId);
+        });
+    });
+
+    // Дополнительный интерактив для АРМ 38.1 - кнопка обновить сводку (имитация)
+    document.getElementById('refreshLeadBtn')?.addEventListener('click', () => {
+        alert("Сводка обновлена: актуальные данные по затратам (+0,5% к прошлому месяцу)");
+    });
+
+    // АРМ 38.3 расчёт поощрения
+    const bonusBtn = document.getElementById('calcBonusBtn');
+    const bonusResultDiv = document.getElementById('bonusResult');
+    function recalcBonus() {
+        let planVal = parseFloat(document.getElementById('planOutput').value);
+        let factVal = parseFloat(document.getElementById('factForecast').value);
+        let piece = parseFloat(document.getElementById('pieceRate').value);
+        if(isNaN(planVal)) planVal = 1230;
+        if(isNaN(factVal)) factVal = 1345;
+        if(isNaN(piece)) piece = 42.5;
+        let overFactor = factVal / planVal;
+        let bonusBase = (factVal * piece) * 0.18;  // 18% от сдельного заработка как перспектива поощрения
+        let extraBonus = bonusBase * Math.max(0, (overFactor - 1) * 1.2);
+        let totalBonus = Math.round(bonusBase + extraBonus);
+        bonusResultDiv.innerHTML = `✨ Прогноз материального поощрения: <strong>${totalBonus.toLocaleString()} ₽</strong> (перевыполнение ${(overFactor*100-100).toFixed(1)}%, сдельный фонд)`;
+    }
+    bonusBtn?.addEventListener('click', recalcBonus);
+    // при загрузке первичный расчёт
+    recalcBonus();
+
+    // АРМ 38.4 - обновление данных выработки / учёт времени (импровизация)
+    document.getElementById('refreshTimeBtn')?.addEventListener('click', () => {
+        const tbody = document.querySelector('#timeTable tbody');
+        const newData = [
+            ['Смирнов А.В.', 170, 34], ['Кузнецов Д.П.', 168, 26], ['Морозова Е.В.', 166, 12], ['Баженов И.С.', 172, 30]
+        ];
+        tbody.innerHTML = '';
+        newData.forEach(row => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td>`;
+            tbody.appendChild(tr);
+        });
+        // также обновляем таблицу фактической выработки по докладам мастеров
+        const factBody = document.querySelector('#factSheetTable tbody');
+        if (factBody) {
+            factBody.innerHTML = `<tr><td>Цех №1</td><td>1280</td><td>1410</td><td>110,2%</td></tr>
+            <tr><td>Цех №2</td><td>1420</td><td>1395</td><td>98,2%</td></tr>
+            <tr><td>Цех №3</td><td>990</td><td>1020</td><td>103,0%</td></tr>`;
+        }
+        alert("Данные времени и выработки обновлены на основании докладов мастеров цехов");
+    });
+
+    document.getElementById('genPayrollDataBtn')?.addEventListener('click', () => {
+        document.getElementById('payrollMessage').innerHTML = "✅ Сформирована ведомость для расчёта заработной платы: учтены ночные часы, выработка, премиальные коэффициенты (файл готов для передачи в бухгалтерию).";
+    });
+
+    // АРМ 38.5 анализ и планирование
+    document.getElementById('calcAnalysisBtn')?.addEventListener('click', () => {
+        let plan = parseFloat(document.getElementById('planSalary').value);
+        if(isNaN(plan)) plan = 4280;
+        let factSim = plan * 1.023; // фактические затраты немного выше
+        let diff = factSim - plan;
+        let percent = ((factSim/plan)-1)*100;
+        document.getElementById('analysisResult').innerHTML = `📊 Анализ факта к плану (прогнозный): план ${plan.toFixed(0)} тыс. руб., факт ~${factSim.toFixed(0)} тыс. руб. отклонение ${percent.toFixed(1)}% (${diff.toFixed(0)} тыс. руб.) Рекомендуется оптимизировать премиальную часть.`;
+    });
+
+    // АРМ 38.6 работа с приказами
+    const ordersTbody = document.querySelector('#ordersTable tbody');
+    let ordersData = [
+        {num:'П-124', date:'10.04.2025', type:'Начисление ЗП март', sum:'1 240 000', recipient:'Цех №1'},
+        {num:'П-125', date:'18.04.2025', type:'Материальное поощрение', sum:'75 000', recipient:'Смирнов А.В.'},
+        {num:'П-130', date:'02.05.2025', type:'Выплата премии', sum:'210 000', recipient:'Группа автоматизации'}
+    ];
+
+    function renderOrders() {
+        ordersTbody.innerHTML = '';
+        ordersData.forEach(order => {
+            const row = `<tr><td>${order.num}</td><td>${order.date}</td><td>${order.type}</td><td>${order.sum}</td><td>${order.recipient}</td></tr>`;
+            ordersTbody.insertAdjacentHTML('beforeend', row);
+        });
+    }
+
+    document.getElementById('addOrderBtn')?.addEventListener('click', () => {
+        let type = document.getElementById('orderType').value;
+        let sumRaw = document.getElementById('orderSum').value;
+        let recipient = document.getElementById('orderRecipient').value.trim();
+        let dateRaw = document.getElementById('orderDate').value.trim();
+        if(!sumRaw || isNaN(parseFloat(sumRaw)) || parseFloat(sumRaw) <=0) {
+            alert("Введите корректную сумму");
+            return;
+        }
+        if(!recipient) recipient = "Подразделение не указано";
+        if(!dateRaw) dateRaw = new Date().toLocaleDateString('ru-RU');
+        let sumFormatted = parseFloat(sumRaw).toLocaleString('ru-RU');
+        let newNum = "П-" + (130 + ordersData.length + 1);
+        ordersData.push({
+            num: newNum,
+            date: dateRaw,
+            type: type,
+            sum: sumFormatted,
+            recipient: recipient
+        });
+        renderOrders();
+        // очистка полей
+        document.getElementById('orderSum').value = '';
+        document.getElementById('orderRecipient').value = '';
+        document.getElementById('orderDate').value = '';
+        alert(`Приказ ${newNum} успешно добавлен в реестр начислений и выплат.`);
+    });
+    renderOrders();
+
+    // Синхронизация выбора цеха в 38.3
+    const workshopSelect = document.getElementById('selectWorkshop');
+    const planSpan = document.getElementById('workshopPlan');
+    if(workshopSelect) {
+        workshopSelect.addEventListener('change', () => {
+            let val = workshopSelect.value;
+            if(val === 'Цех №1 (Крекинг)') planSpan.innerText = '1 280 т';
+            else if(val === 'Цех №2 (Перегонка)') planSpan.innerText = '1 420 т';
+            else planSpan.innerText = '990 т';
+        });
+    }
+</script>
+</body>
+</html>
